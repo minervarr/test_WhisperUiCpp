@@ -60,11 +60,11 @@ makedepends=('git' 'cmake' 'ninja' 'shader-slang' 'vulkan-headers'
 
 options=('!lto' '!debug')
 
-# src-vulkan-canvas-engine and src-vulkan-font-engine are cloned NEXT TO whisper_player: the app's CMakeLists.txt
+# src_VkCanvasLbLaw and src_VulkanFontEngine are cloned NEXT TO whisper_player: the app's CMakeLists.txt
 # looks for them there by default (one shared copy of each, T30).
-source=("whisper_player::git+https://github.com/minervarr/src-whisper-ui.git#branch=main"
-        "src-vulkan-canvas-engine::git+https://github.com/minervarr/src-vulkan-canvas-engine.git#branch=main"
-        "src-vulkan-font-engine::git+https://github.com/minervarr/src-vulkan-font-engine.git#branch=main"
+source=("whisper_player::git+https://github.com/minervarr/src_WhisperUi.git#branch=main"
+        "src_VkCanvasLbLaw::git+https://github.com/minervarr/src_VkCanvasLbLaw.git#branch=main"
+        "src_VulkanFontEngine::git+https://github.com/minervarr/src_VulkanFontEngine.git#branch=main"
         'whisper-destilado.desktop'
         'whisper-destilado.svg')
 sha256sums=('SKIP'
@@ -98,13 +98,13 @@ pkgver() {
 
 prepare() {
     cd "${srcdir}/whisper_player"
-    # Submodules, up to 3 levels deep (src-vulkan-font-engine -> freetype; the
+    # Submodules, up to 3 levels deep (src_VulkanFontEngine -> freetype; the
     # font engine is its own top-level submodule, not nested in vk_canvas).
     # Running once for all four variants is the main reason this
     # is a split package rather than four separate makepkg runs.
     git submodule update --init --recursive
     # The font engine's own submodule (FreeType) lives in the shared checkout beside the app.
-    ( cd "${srcdir}/src-vulkan-font-engine" && git submodule update --init --recursive )
+    ( cd "${srcdir}/src_VulkanFontEngine" && git submodule update --init --recursive )
 }
 
 build() {
@@ -124,9 +124,9 @@ build() {
 }
 
 check() {
-    # The unit tests moved to the sibling repository test-whisper-ui (whisper_tests is no
+    # The unit tests moved to the sibling repository test_WhisperUi (whisper_tests is no
     # longer built by this repository), so there is nothing to run here: skip, loudly.
-    echo "==> check(): whisper_tests lives in test-whisper-ui; skipped here"
+    echo "==> check(): whisper_tests lives in test_WhisperUi; skipped here"
     return 0
 }
 
@@ -171,8 +171,8 @@ _package_variant() {
         "third_party/whisper.cpp/LICENSE:whisper.cpp" \
         "third_party/soxr/COPYING.LGPL:soxr" \
         "first_party/audio_engine/LICENSE:audio_engine" \
-        "../src-vulkan-canvas-engine/LICENSE:vk_canvas" \
-        "../src-vulkan-font-engine/third_party/freetype/LICENSE.TXT:freetype"
+        "../src_VkCanvasLbLaw/LICENSE:vk_canvas" \
+        "../src_VulkanFontEngine/third_party/freetype/LICENSE.TXT:freetype"
     do
         _src="whisper_player/${f%%:*}"; _name="${f##*:}"
         [[ -f "${_src}" ]] && install -Dm644 "${_src}" "${_lic}/LICENSE.${_name}"

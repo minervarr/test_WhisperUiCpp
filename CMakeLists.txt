@@ -1,30 +1,30 @@
-# test-whisper-ui: unit tests (whisper_tests) and the debug-only UI snapshot tool (whisper_ui_capture).
-# The application lives in a SIBLING repository (src-whisper-ui); documentation in doc-whisper-ui.
+# test_WhisperUi: unit tests (whisper_tests) and the debug-only UI snapshot tool (whisper_ui_capture).
+# The application lives in a SIBLING repository (src_WhisperUi); documentation in doc_WhisperUi.
 # Nothing is nested; override the paths with the cache variables.
 #
-#   cmake -S test-whisper-ui -B build -G Ninja && cmake --build build && ctest --test-dir build
+#   cmake -S test_WhisperUi -B build -G Ninja && cmake --build build && ctest --test-dir build
 #
-# Before the first configure, src-whisper-ui needs its submodules and its sibling engines:
-#   git -C ../src-whisper-ui submodule update --init --recursive
+# Before the first configure, src_WhisperUi needs its submodules and its sibling engines:
+#   git -C ../src_WhisperUi submodule update --init --recursive
 #       (whisper.cpp, soxr, first_party/audio_engine -> + its libusb, assets/fonts)
-#   siblings of src-whisper-ui: ../src-vulkan-canvas-engine, ../src-vulkan-font-engine (+ its freetype submodule),
-#       optionally ../src-vulkan-compute-engine (override with -DVK_CANVAS_DIR= -DFONT_ENGINE_DIR= -DVKC_DIR=)
+#   siblings of src_WhisperUi: ../src_VkCanvasLbLaw, ../src_VulkanFontEngine (+ its freetype submodule),
+#       optionally ../src_VkCompute (override with -DVK_CANVAS_DIR= -DFONT_ENGINE_DIR= -DVKC_DIR=)
 # No whisper model is needed by the tests (models are never versioned: <exe>/models/, WHISPER_MODEL_PATH
 # or WHISPER_MODEL_DIR at runtime).
 cmake_minimum_required(VERSION 3.22)
 project(whisper_ui_cpp_tests LANGUAGES C CXX)
 
-set(WUI_SRC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../src-whisper-ui" CACHE PATH
-    "Path of the application repository (src-whisper-ui)")
-set(WUI_DOC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../doc-whisper-ui" CACHE PATH
-    "Path of the documentation repository (doc-whisper-ui); informational, no test needs it")
+set(WUI_SRC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../src_WhisperUi" CACHE PATH
+    "Path of the application repository (src_WhisperUi)")
+set(WUI_DOC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../doc_WhisperUi" CACHE PATH
+    "Path of the documentation repository (doc_WhisperUi); informational, no test needs it")
 
 get_filename_component(WUI_SRC_DIR "${WUI_SRC_DIR}" ABSOLUTE BASE_DIR "${CMAKE_BINARY_DIR}")
 get_filename_component(WUI_DOC_DIR "${WUI_DOC_DIR}" ABSOLUTE BASE_DIR "${CMAKE_BINARY_DIR}")
 if(NOT EXISTS "${WUI_SRC_DIR}/CMakeLists.txt" OR NOT EXISTS "${WUI_SRC_DIR}/core/settings.h")
   message(FATAL_ERROR
-    "test-whisper-ui: the application (src-whisper-ui) was not found at '${WUI_SRC_DIR}'.\n"
-    "Clone/place src-whisper-ui next to test-whisper-ui, or pass -DWUI_SRC_DIR=/path/to/src-whisper-ui.")
+    "test_WhisperUi: the application (src_WhisperUi) was not found at '${WUI_SRC_DIR}'.\n"
+    "Clone/place src_WhisperUi next to test_WhisperUi, or pass -DWUI_SRC_DIR=/path/to/src_WhisperUi.")
 endif()
 
 # The tests were built in the monolith's default build type chain; Debug is the default here, which also
@@ -75,7 +75,7 @@ if (NOT WIN32 AND CMAKE_BUILD_TYPE STREQUAL "Debug")
 endif()
 
 # --- Embed builds (-DWHISPER_EMBED_MODEL=ON): the same code-model/linker-layout rules the application applies
-# to its own targets (see src-whisper-ui/CMakeLists.txt) must hold for the targets defined here.
+# to its own targets (see src_WhisperUi/CMakeLists.txt) must hold for the targets defined here.
 if (WHISPER_EMBED_MODEL)
     foreach(_tgt whisper_tests whisper_ui_capture)
         if (TARGET ${_tgt})
